@@ -21,9 +21,10 @@ applyTheme();
 document.addEventListener("DOMContentLoaded", () => {
   const themeButton = document.querySelector(".theme-toggle");
 
+  let transitionTimer;
+
   function updateThemeButton() {
     const isDark = themeRoot.dataset.theme === "dark";
-    themeButton.textContent = isDark ? "☾" : "☼";
     themeButton.setAttribute("aria-pressed", String(isDark));
   }
 
@@ -31,9 +32,14 @@ document.addEventListener("DOMContentLoaded", () => {
   themeButton.hidden = false;
 
   themeButton.addEventListener("click", () => {
+    clearTimeout(transitionTimer);
+    themeRoot.classList.add("theme-changing");
+    transitionTimer = setTimeout(() => themeRoot.classList.remove("theme-changing"), 200);
+
     preferredTheme = themeRoot.dataset.theme === "dark" ? "light" : "dark";
     applyTheme();
     updateThemeButton();
+    themeButton.dispatchEvent(new Event("themechange"));
 
     try {
       localStorage.setItem("dw-theme", preferredTheme);

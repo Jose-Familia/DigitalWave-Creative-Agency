@@ -8,6 +8,7 @@ function enableMotion() {
   const { gsap } = window;
   const menu = document.querySelector(".hamburger");
   const menuLinks = document.getElementById(menu.getAttribute("aria-controls"));
+  const themeButton = document.querySelector(".theme-toggle");
   const heroImage = document.querySelector(".hero-art img");
   const heroSweep = document.querySelector(".hero-sweep");
   const processTrace = document.querySelector(".process-trace");
@@ -43,7 +44,7 @@ function enableMotion() {
       gsap.fromTo(menuLinks, { y: -6, opacity: 0.75 }, {
         y: 0,
         opacity: 1,
-        duration: 0.22,
+        duration: 0.20,
         ease: "power2.out",
         overwrite: "auto",
         clearProps: "opacity,transform",
@@ -51,6 +52,23 @@ function enableMotion() {
     });
 
     menu.addEventListener("click", openMenu);
+
+    const animateTheme = context.add(null, () => {
+      const icon = themeButton.querySelector(
+        document.documentElement.dataset.theme === "dark" ? ".theme-icon-moon" : ".theme-icon-sun",
+      );
+
+      gsap.fromTo(icon, { scale: 0.8, rotation: -12 }, {
+        scale: 1,
+        rotation: 0,
+        duration: 0.16,
+        ease: "power2.out",
+        overwrite: "auto",
+        clearProps: "transform",
+      });
+    });
+
+    themeButton.addEventListener("themechange", animateTheme);
 
     let processObserver;
     if (processTrace && "IntersectionObserver" in window) {
@@ -76,6 +94,7 @@ function enableMotion() {
     return () => {
       heroImage?.removeEventListener("load", revealHero);
       menu.removeEventListener("click", openMenu);
+      themeButton.removeEventListener("themechange", animateTheme);
       processObserver?.disconnect();
     };
   });
